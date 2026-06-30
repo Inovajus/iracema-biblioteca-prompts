@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca de Prompts · Iracema — INOVAJUS Eixo III</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== Identidade INOVAJUS — Eixo III (canvas escuro, ADR-0002 Rev.1.1) ===== */
+  :root{
+    --ink:#121212; --ink-2:#1b1b1d; --ink-3:#26262a;
+    --paper:#F3F3F1; --paper-soft:#cfcfca; --muted:#909090;
+    --border:rgba(243,243,241,0.10); --border-mid:rgba(243,243,241,0.18);
+    --blue:#00A0E3; --green:#7AB648; --magenta:#D41876; --orange:#F7941D; --yellow:#FFC107;
+    --font-serif:'Cormorant Garamond',Georgia,serif;
+    --font-sans:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-mono:'JetBrains Mono','Courier New',monospace;
+    --shadow:0 6px 26px rgba(0,0,0,.3); --shadow-lg:0 12px 50px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font-sans);color:var(--paper);line-height:1.5;min-height:100vh;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -5%, rgba(0,160,227,0.14), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(122,182,72,0.10), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 0% 80%, rgba(212,24,118,0.06), transparent 60%),
+      var(--ink);
+    background-attachment:fixed;
+  }
+  a{color:var(--blue);text-decoration:none}
+
+  /* ===== Cabeçalho ===== */
+  .topbar{position:sticky;top:0;z-index:40;background:rgba(10,10,11,.86);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border)}
+  .topbar-in{max-width:1100px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:16px}
+  .topbar img{height:34px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.4))}
+  .brand .eyebrow{font-family:var(--font-mono);font-size:9.5px;font-weight:500;letter-spacing:2.5px;
+    text-transform:uppercase;color:var(--blue)}
+  .brand h1{font-family:var(--font-serif);font-weight:700;font-size:23px;line-height:1.05;letter-spacing:.3px}
+  .brand h1 b{color:var(--blue)}
+  .spacer{flex:1}
+  .tools{display:flex;gap:8px}
+  .tools button{font-family:var(--font-sans);font-size:12.5px;font-weight:600;cursor:pointer;
+    border:1px solid var(--border-mid);background:transparent;color:var(--paper);padding:7px 13px;border-radius:8px;transition:.15s}
+  .tools button:hover{background:rgba(255,255,255,.10)}
+
+  /* ===== Navegação por abas ===== */
+  nav.tabs{position:sticky;top:63px;z-index:35;background:rgba(18,18,18,.82);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border)}
+  .tabs-in{max-width:1100px;margin:0 auto;padding:0 22px;display:flex;gap:6px}
+  .tab{font-family:var(--font-mono);font-size:11.5px;font-weight:500;letter-spacing:1px;text-transform:uppercase;
+    color:var(--muted);background:none;border:none;cursor:pointer;padding:14px 16px;border-bottom:2px solid transparent;transition:.15s}
+  .tab:hover{color:var(--paper-soft)}
+  .tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+  .tab .cnt{font-size:10px;color:var(--ink);background:var(--blue);border-radius:10px;padding:1px 7px;margin-left:6px;font-weight:600}
+
+  /* ===== Layout de conteúdo ===== */
+  main{max-width:1100px;margin:0 auto;padding:34px 22px 80px}
+  .view{display:none} .view.active{display:block}
+  .eyebrow{font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--blue)}
+  h2.sec{font-family:var(--font-serif);font-weight:700;font-size:31px;letter-spacing:.4px;margin:6px 0 4px}
+  h2.sec b{color:var(--blue)}
+  .lead{color:var(--paper-soft);font-weight:300;font-size:16px;max-width:70ch;margin-bottom:8px}
+
+  /* Hero */
+  .hero{padding:18px 0 30px;border-bottom:1px solid var(--border);margin-bottom:30px}
+  .hero h2.sec{font-size:40px;line-height:1.05}
+  .hero .lead{font-size:18px;margin-top:10px}
+
+  /* Cartões */
+  .grid{display:grid;gap:16px}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .grid.c2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:820px){.grid.c3,.grid.c2{grid-template-columns:1fr}}
+  .card{background:var(--ink-2);border:1px solid var(--border);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+  .card.accent{border-left:4px solid var(--c,var(--blue))}
+  .card h3{font-family:var(--font-serif);font-size:21px;font-weight:600;margin-bottom:8px;color:var(--paper)}
+  .card .step{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--c,var(--blue));margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .card .step::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--blue));box-shadow:0 0 10px var(--c,var(--blue))}
+  .card p{color:var(--paper-soft);font-size:14.5px}
+  .card p+p{margin-top:8px}
+  .card b{color:var(--paper);font-weight:700}
+
+  .block{margin:34px 0}
+  .block > .eyebrow{margin-bottom:4px}
+  .block > h3.bh{font-family:var(--font-serif);font-size:26px;font-weight:700;margin-bottom:14px}
+
+  /* Antes/Depois */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:820px){.ba{grid-template-columns:1fr}}
+  .ba .box{background:var(--ink-2);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+  .ba .tag{font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+  .ba .antes .tag{color:var(--muted)} .ba .depois .tag{color:var(--green)}
+  .ba code{font-family:var(--font-mono);font-size:12.5px;color:var(--paper-soft);white-space:pre-wrap;display:block;line-height:1.55}
+  .ba .hl{color:var(--orange)} .ba .fill{color:var(--green)}
+
+  /* Níveis de conferência */
+  .niveis{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+  .nivel{flex:1;min-width:220px;background:var(--ink-2);border:1px solid var(--border);border-left:4px solid var(--c);border-radius:12px;padding:14px 16px}
+  .nivel.baixo{--c:var(--green)} .nivel.medio{--c:var(--yellow)} .nivel.alto{--c:var(--magenta)}
+  .nivel h4{font-family:var(--font-mono);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--c);margin-bottom:6px}
+  .nivel p{font-size:13.5px;color:var(--paper-soft)}
+
+  /* Regras de ouro */
+  .regras{background:rgba(247,148,29,0.06);border:1px dashed rgba(247,148,29,0.42);border-radius:14px;padding:22px 24px}
+  .regras .eyebrow{color:var(--orange)}
+  .regras h3{font-family:var(--font-serif);font-size:25px;font-weight:700;margin:4px 0 14px}
+  .regras ol{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .regras li{display:flex;gap:13px;font-size:14.5px;color:var(--paper-soft);line-height:1.4}
+  .regras li .n{font-family:var(--font-mono);font-weight:500;font-size:12px;color:var(--orange);min-width:20px;padding-top:2px}
+  .regras li b{color:var(--paper)}
+
+  ul.simple{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:6px}
+  ul.simple li{display:flex;gap:10px;color:var(--paper-soft);font-size:14.5px}
+  ul.simple li::before{content:"—";color:var(--magenta);font-weight:700}
+  ul.simple b{color:var(--paper)}
+
+  /* Glossário */
+  .gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(max-width:820px){.gloss{grid-template-columns:1fr}}
+  .gloss .g{background:var(--ink-2);border:1px solid var(--border);border-radius:10px;padding:12px 15px}
+  .gloss .g .t{font-weight:700;color:var(--paper);font-size:14px}
+  .gloss .g .d{color:var(--paper-soft);font-size:13px;margin-top:3px}
+
+  /* Placeholder (dobras futuras) */
+  .soon{text-align:center;padding:70px 20px;color:var(--muted)}
+  .soon .ic{font-size:38px;opacity:.6}
+  .soon h3{font-family:var(--font-serif);font-size:26px;color:var(--paper-soft);margin:12px 0 6px;font-weight:600}
+
+  footer.f{max-width:1100px;margin:0 auto;padding:24px 22px 50px;border-top:1px solid var(--border);
+    font-family:var(--font-mono);font-size:10px;color:var(--muted);line-height:1.6}
+  footer.f b{color:var(--paper-soft)}
+
+  /* ===== Biblioteca (dobra 2) ===== */
+  .lib-head{margin-bottom:6px}
+  .lib-controls{position:sticky;top:106px;z-index:30;background:rgba(18,18,18,.92);backdrop-filter:blur(8px);padding:14px 0;margin-bottom:14px;border-bottom:1px solid var(--border)}
+  .search{display:flex;align-items:center;gap:10px;background:var(--ink-2);border:1px solid var(--border-mid);border-radius:10px;padding:11px 15px}
+  .search input{flex:1;background:none;border:none;outline:none;color:var(--paper);font-family:var(--font-sans);font-size:15px}
+  .search input::placeholder{color:var(--muted)}
+  .search .res{font-family:var(--font-mono);font-size:11px;color:var(--muted);white-space:nowrap}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chip{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;
+    cursor:pointer;border:1px solid var(--c,var(--border-mid));color:var(--paper-soft);background:transparent;
+    padding:5px 11px;border-radius:20px;transition:.15s;display:flex;align-items:center;gap:6px}
+  .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--muted))}
+  .chip:hover{background:rgba(255,255,255,.06)}
+  .chip.active{background:var(--c,var(--blue));color:var(--ink);border-color:var(--c,var(--blue));font-weight:700}
+  .chip.active::before{background:var(--ink)}
+  .plist{display:flex;flex-direction:column;gap:10px}
+  .pcard{background:var(--ink-2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .15s}
+  .pcard.open{border-color:var(--border-mid)}
+  .pcard-head{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;padding:14px 18px;cursor:pointer}
+  .pcard-head:hover{background:rgba(255,255,255,.025)}
+  .pid{font-family:var(--font-mono);font-size:10px;font-weight:500;color:var(--ink);background:var(--c,var(--blue));border-radius:6px;padding:3px 8px;white-space:nowrap}
+  .pmid{min-width:0}
+  .ptitle{font-family:var(--font-serif);font-size:18px;font-weight:600;color:var(--paper);line-height:1.15}
+  .pobj{color:var(--muted);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pcard.open .pobj{white-space:normal}
+  .pmeta{display:flex;align-items:center;gap:9px;white-space:nowrap}
+  .pnivel{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid var(--nc);color:var(--nc)}
+  .pnivel.baixo{--nc:var(--green)} .pnivel.medio{--nc:var(--yellow)} .pnivel.alto{--nc:var(--magenta)}
+  .chev{color:var(--muted);transition:transform .2s;font-size:12px}
+  .pcard.open .chev{transform:rotate(180deg)}
+  .pbody{display:none;padding:4px 18px 20px;border-top:1px solid var(--border)}
+  .pcard.open .pbody{display:block}
+  .field{margin-top:16px}
+  .field-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .field-h .fl{font-family:var(--font-mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue)}
+  .copybtn{font-family:var(--font-sans);font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid var(--border-mid);
+    background:transparent;color:var(--paper);padding:5px 12px;border-radius:7px;transition:.15s;white-space:nowrap}
+  .copybtn:hover{background:rgba(0,160,227,.14);border-color:var(--blue)}
+  .copybtn.ok{background:var(--green);border-color:var(--green);color:var(--ink)}
+  pre.code{font-family:var(--font-mono);font-size:12.5px;line-height:1.55;color:var(--paper-soft);
+    background:var(--ink);border:1px solid var(--border);border-radius:9px;padding:13px 15px;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+  .field .desc{color:var(--paper-soft);font-size:14px;line-height:1.5}
+  .refgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:16px}
+  @media(max-width:720px){.refgrid{grid-template-columns:1fr}}
+  .ref{background:var(--ink);border:1px solid var(--border);border-radius:9px;padding:11px 14px}
+  .ref .rl{font-family:var(--font-mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .ref .rv{color:var(--paper-soft);font-size:13px;line-height:1.45}
+  .noresult{text-align:center;color:var(--muted);padding:50px}
+
+  body.editando [data-edit]{outline:1px dashed rgba(0,160,227,.6);outline-offset:2px;border-radius:3px;cursor:text}
+  body.editando [data-edit]:focus{outline:2px solid var(--blue);background:rgba(0,160,227,.08)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <img src="assets/inovajus-logo.png" alt="INOVAJUS">
+    <div class="brand">
+      <div class="eyebrow">INOVAJUS · Eixo III — Tecnologia e IA</div>
+      <h1>Biblioteca de Prompts · <b>Iracema</b></h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="tools">
+      <button id="btnEdit" onclick="toggleEdit()">✏️ Editar</button>
+      <button onclick="window.print()">🖨️ Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="tabs-in">
+    <button class="tab active" data-view="guia">Guia de Uso</button>
+    <button class="tab" data-view="biblioteca">Biblioteca <span class="cnt">119</span></button>
+    <button class="tab" data-view="base">Prompts-Base <span class="cnt">12</span></button>
+  </div>
+</nav>
+
+<main>
+  <!-- ===================== GUIA ===================== -->
+  <section class="view active" id="view-guia">
+    <div class="hero">
+      <div class="eyebrow" data-edit>Guia prático para servidores</div>
+      <h2 class="sec" data-edit>Use a inteligência artificial da <b>Justiça Federal no Ceará</b></h2>
+      <p class="lead" data-edit>O Iracema já vem com prompts prontos para as tarefas do dia a dia. Você não precisa saber nada de tecnologia: escolhe o prompt, preenche os dados que ele pede e confere a resposta. Este guia mostra como — e, principalmente, como fazer isso com segurança.</p>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow" data-edit>O que é</div>
+      <h3 class="bh" data-edit>O Iracema em um minuto</h3>
+      <div class="grid c2">
+        <div class="card accent" style="--c:var(--green)">
+          <div class="step" style="--c:var(--green)" data-edit>O que ele faz bem</div>
+          <p data-edit>Redigir rascunhos (ofícios, despachos, minutas, relatórios), resumir e organizar documentos longos, analisar textos e apontar pontos de atenção, adaptar um conteúdo para públicos diferentes.</p>
+        </div>
+        <div class="card accent" style="--c:var(--magenta)">
+          <div class="step" style="--c:var(--magenta)" data-edit>O que ele NÃO faz</div>
+          <p data-edit><b>Não decide</b> por você — a decisão é sempre do servidor. <b>Pode errar</b> (inclusive citar lei ou número que parecem certos). <b>Só sabe o que você fornece</b> — não acessa o PJe nem os autos.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow" data-edit>Como usar</div>
+      <h3 class="bh" data-edit>Os 3 passos para usar um prompt pronto</h3>
+      <div class="grid c3">
+        <div class="card accent"><div class="step" data-edit>Passo 1 · Escolher</div><p data-edit>Procure na <b>Biblioteca</b> o prompt da sua tarefa. Cada um tem título e objetivo que explicam para que serve.</p></div>
+        <div class="card accent"><div class="step" data-edit>Passo 2 · Preencher</div><p data-edit>Preencha os campos que o prompt pede (os espaços entre chaves). A parte técnica já vem embutida — você nem vê.</p></div>
+        <div class="card accent"><div class="step" data-edit>Passo 3 · Conferir</div><p data-edit>Leia o rascunho, ajuste o que for preciso e só então use. <b>Nunca</b> copie sem ler.</p></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow" data-edit>Como preencher</div>
+      <h3 class="bh" data-edit>Os campos entre chaves são seus</h3>
+      <p class="lead" data-edit>Trechos como <code style="font-family:var(--font-mono);color:var(--orange)">{descrição da demanda}</code> são lacunas para você substituir pela informação real do caso. Apague a chave inteira e escreva no lugar.</p>
+      <div class="ba">
+        <div class="box antes"><div class="tag" data-edit>Antes (como vem)</div><code data-edit>Classifique a demanda a seguir.
+Descrição: <span class="hl">{descrição detalhada}</span>
+Unidades: <span class="hl">{lista de setores}</span></code></div>
+        <div class="box depois"><div class="tag" data-edit>Depois (preenchido por você)</div><code data-edit>Classifique a demanda a seguir.
+Descrição: <span class="fill">Atualização do sistema X em toda a Seção.</span>
+Unidades: <span class="fill">TI, Gestão de Pessoas, Infraestrutura.</span></code></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow" data-edit>Como conferir</div>
+      <h3 class="bh" data-edit>A conferência é o passo que não pode pular</h3>
+      <p class="lead" data-edit>A IA é rápida, mas não é fonte oficial. Cada prompt indica um <b>nível de conferência</b> — quanto mais a resposta influencia uma decisão, mais rigorosa deve ser sua revisão.</p>
+      <div class="niveis">
+        <div class="nivel baixo"><h4 data-edit>Baixo</h4><p data-edit>Tarefas de apoio (organizar, resumir, adaptar texto). Revisão leve.</p></div>
+        <div class="nivel medio"><h4 data-edit>Médio</h4><p data-edit>Análises e relatórios. Confira dados e enquadramento.</p></div>
+        <div class="nivel alto"><h4 data-edit>Alto</h4><p data-edit>Pareceres, cálculos, análise normativa. Revisão minuciosa e obrigatória.</p></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="regras">
+        <div class="eyebrow" data-edit>Leia antes de usar</div>
+        <h3 data-edit>Regras de ouro de segurança</h3>
+        <ol>
+          <li><span class="n">01</span><span data-edit><b>A decisão é sempre sua.</b> A IA sugere; quem assume e assina é o servidor.</span></li>
+          <li><span class="n">02</span><span data-edit><b>Não cole sigilo indevido.</b> Forneça só o necessário; evite dados pessoais e sigilosos, e prefira documentos anonimizados.</span></li>
+          <li><span class="n">03</span><span data-edit><b>Nunca aceite lei, jurisprudência, número ou valor sem conferir.</b> A IA pode apresentar informação falsa com aparência convincente.</span></li>
+          <li><span class="n">04</span><span data-edit><b>Se a IA disser "não encontrei", confie nisso.</b> É o comportamento correto — ela não vai inventar.</span></li>
+          <li><span class="n">05</span><span data-edit><b>Resposta da IA não é ato oficial.</b> Ela produz rascunho; o documento só vale após sua revisão e a tramitação no PJe/SEI.</span></li>
+          <li><span class="n">06</span><span data-edit><b>Na dúvida, não use.</b> Decisão final, dado sensível ou cálculo oficial: trate a IA só como apoio — ou não a utilize.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow" data-edit>Limites</div>
+      <h3 class="bh" data-edit>Quando NÃO usar a IA</h3>
+      <ul class="simple">
+        <li data-edit><b>Decisão final</b> que dependa de juízo da autoridade competente.</li>
+        <li data-edit><b>Dados sensíveis ou sigilosos</b> que não podem ser expostos a uma ferramenta de IA.</li>
+        <li data-edit><b>Cálculo oficial</b> (condenação, benefício, liquidação) — o valor oficial nunca é gerado pela IA.</li>
+        <li data-edit><b>Tarefas que você não saberia revisar</b> — se não há como conferir, não está pronto para usar.</li>
+      </ul>
+    </div>
+
+    <div class="block">
+      <div class="eyebrow" data-edit>Glossário</div>
+      <h3 class="bh" data-edit>Seis palavras que ajudam</h3>
+      <div class="gloss">
+        <div class="g"><div class="t" data-edit>Prompt</div><div class="d" data-edit>A instrução dada à IA. No Iracema já vem pronta; você só preenche os campos.</div></div>
+        <div class="g"><div class="t" data-edit>Variável {campo}</div><div class="d" data-edit>O espaço entre chaves que você substitui pela informação do seu caso.</div></div>
+        <div class="g"><div class="t" data-edit>Instruções</div><div class="d" data-edit>A parte de bastidor do prompt (persona e regras). Já configurada — você não mexe.</div></div>
+        <div class="g"><div class="t" data-edit>Alucinação</div><div class="d" data-edit>Quando a IA produz informação falsa com aparência de verdadeira. Por isso se confere tudo.</div></div>
+        <div class="g"><div class="t" data-edit>Nível de conferência</div><div class="d" data-edit>O grau de revisão que a resposta exige: Baixo, Médio ou Alto.</div></div>
+        <div class="g"><div class="t" data-edit>Anonimização</div><div class="d" data-edit>Remover dados pessoais de um documento antes de usá-lo (LGPD).</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BIBLIOTECA (dobra 2) ===================== -->
+  <section class="view" id="view-biblioteca">
+    <div class="lib-head">
+      <div class="eyebrow">Catálogo completo</div>
+      <h2 class="sec">Biblioteca de <b>prompts</b></h2>
+      <p class="lead">119 prompts prontos, organizados por núcleo. Busque pela sua tarefa, abra o card e copie as <b>Instruções</b> e o <b>Prompt</b> para cadastrar no Iracema.</p>
+    </div>
+    <div class="lib-controls">
+      <div class="search">
+        <span aria-hidden="true">🔎</span>
+        <input id="q" type="text" placeholder="Buscar por tarefa, título ou núcleo…" autocomplete="off">
+        <span class="res" id="res"></span>
+      </div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="plist" id="plist"></div>
+  </section>
+
+  <!-- ===================== PROMPTS-BASE (dobra 3) ===================== -->
+  <section class="view" id="view-base">
+    <div class="lib-head">
+      <div class="eyebrow">Consolidação</div>
+      <h2 class="sec">Prompts-<b>base</b> comuns</h2>
+      <p class="lead">12 prompts parametrizáveis que consolidam 43 fichas de vários núcleos. Cada um se adapta à sua área trocando a variável <b>{LENTE}</b> — escolha a lente do seu núcleo e preencha os demais campos.</p>
+    </div>
+    <div class="plist" id="blist"></div>
+  </section>
+</main>
+
+<footer class="f">
+  <div data-edit><b>Biblioteca de Prompts · Iracema</b> — Justiça Federal no Ceará · INOVAJUS Eixo III (Tecnologia e IA).</div>
+  <div data-edit>Diretrizes: Resolução CNJ nº 615/2025 · supervisão humana obrigatória. Para sugerir novos prompts, procure o LABI-JFCE.</div>
+</footer>
+
+<script src="data/prompts.js"></script>
+<script>
+  // Abas
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('view-'+t.dataset.view).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  // Modo edição
+  function toggleEdit(){
+    const on=document.body.classList.toggle('editando');
+    document.querySelectorAll('[data-edit]').forEach(el=>el.contentEditable=on);
+    document.getElementById('btnEdit').textContent=on?'✅ Concluir':'✏️ Editar';
+  }
+
+  // ===== Biblioteca (dobra 2) =====
+  const D = window.IRACEMA_DATA || {catalogo:[],nucleos:[]};
+  const PAL = ['#00A0E3','#7AB648','#D41876','#F7941D','#FFC107'];
+  const NCOL = {}; D.nucleos.forEach((n,i)=>NCOL[n.sigla]=PAL[i%PAL.length]);
+  const state = {q:'', nuc:'TODOS'};
+  const elQ=document.getElementById('q'), elChips=document.getElementById('chips'),
+        elList=document.getElementById('plist'), elRes=document.getElementById('res');
+
+  function nivelCls(s){const l=(s||'').toLowerCase();
+    if(l.includes('alto'))return'alto'; if(l.includes('méd')||l.includes('med'))return'medio'; return'baixo';}
+  function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML;}
+
+  function renderChips(){
+    let html='<button class="chip active" style="--c:var(--blue)" data-n="TODOS">Todos</button>';
+    D.nucleos.forEach(n=>{html+=`<button class="chip" style="--c:${NCOL[n.sigla]}" data-n="${n.sigla}" title="${esc(n.nome)}">${esc(n.sigla)}</button>`;});
+    elChips.innerHTML=html;
+    elChips.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+      state.nuc=c.dataset.n;
+      elChips.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active'); render();
+    });
+  }
+  function match(p){
+    const q=state.q.trim().toLowerCase();
+    if(state.nuc!=='TODOS' && p.sigla!==state.nuc) return false;
+    if(!q) return true;
+    return (p.id+' '+p.titulo+' '+p.objetivo+' '+p.nucleo+' '+(p.casos||'')).toLowerCase().includes(q);
+  }
+  function render(){
+    const items=D.catalogo.filter(match);
+    elRes.textContent=items.length+' de '+D.catalogo.length;
+    elList.innerHTML='';
+    if(!items.length){elList.innerHTML='<div class="noresult">Nenhum prompt encontrado. Tente outra palavra ou use um Prompt-Base.</div>';return;}
+    items.forEach(p=>{
+      const col=NCOL[p.sigla]||'#00A0E3', ncl=nivelCls(p.nivel);
+      const card=document.createElement('div'); card.className='pcard';
+      const head=document.createElement('div'); head.className='pcard-head';
+      head.innerHTML=`<span class="pid" style="--c:${col}">${esc(p.id)}</span>`+
+        `<div class="pmid"><div class="ptitle">${esc(p.titulo)}</div><div class="pobj">${esc(p.objetivo)}</div></div>`+
+        `<div class="pmeta"><span class="pnivel ${ncl}">${esc(p.nivel||'—')}</span><span class="chev">▼</span></div>`;
+      const body=document.createElement('div'); body.className='pbody';
+      card.appendChild(head); card.appendChild(body);
+      head.onclick=()=>{ if(!card._b){ buildBody(body,p); card._b=true; } card.classList.toggle('open'); };
+      elList.appendChild(card);
+    });
+  }
+  function field(label,text){
+    const f=document.createElement('div'); f.className='field';
+    const h=document.createElement('div'); h.className='field-h';
+    h.innerHTML=`<span class="fl">${label}</span>`;
+    const b=document.createElement('button'); b.className='copybtn'; b.textContent='⧉ Copiar';
+    b.onclick=(e)=>{e.stopPropagation();copyText(text,b);}; h.appendChild(b);
+    f.appendChild(h);
+    const pre=document.createElement('pre'); pre.className='code'; pre.textContent=text; f.appendChild(pre);
+    return f;
+  }
+  function buildBody(body,p){
+    const o=document.createElement('div'); o.className='field';
+    o.innerHTML=`<div class="field-h"><span class="fl">Objetivo</span></div><div class="desc">${esc(p.objetivo)}</div>`;
+    body.appendChild(o);
+    body.appendChild(field('Instruções (system) — já vem configurado',p.instrucoes));
+    body.appendChild(field('Prompt — preencha as {variáveis}',p.prompt));
+    const rg=document.createElement('div'); rg.className='refgrid';
+    rg.innerHTML=
+      `<div class="ref"><div class="rl">Casos de uso ideais</div><div class="rv">${esc(p.casos)}</div></div>`+
+      `<div class="ref"><div class="rl">Quando NÃO usar</div><div class="rv">${esc(p.naousar)}</div></div>`+
+      `<div class="ref"><div class="rl">Nível de conferência</div><div class="rv">${esc(p.supervisao)}</div></div>`+
+      `<div class="ref"><div class="rl">Núcleo</div><div class="rv">${esc(p.nucleo)}</div></div>`;
+    body.appendChild(rg);
+  }
+  function copyText(text,btn){
+    const done=()=>{const o=btn.textContent;btn.textContent='✓ copiado';btn.classList.add('ok');setTimeout(()=>{btn.textContent=o;btn.classList.remove('ok');},1400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>fb(text,done));}else fb(text,done);
+  }
+  function fb(text,done){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);done();}
+  if(elQ){ elQ.addEventListener('input',()=>{state.q=elQ.value;render();}); renderChips(); render(); }
+
+  // ===== Prompts-Base (dobra 3) =====
+  const elBList=document.getElementById('blist');
+  function renderBase(){
+    if(!elBList) return; elBList.innerHTML='';
+    D.base.forEach(p=>{
+      const ncl=nivelCls(p.nivel);
+      const card=document.createElement('div'); card.className='pcard';
+      const head=document.createElement('div'); head.className='pcard-head';
+      head.innerHTML=`<span class="pid" style="--c:var(--orange)">${esc(p.id)}</span>`+
+        `<div class="pmid"><div class="ptitle">${esc(p.titulo)}</div><div class="pobj">${esc(p.objetivo)}</div></div>`+
+        `<div class="pmeta"><span class="pnivel ${ncl}">${esc(p.nivel||'—')}</span><span class="chev">▼</span></div>`;
+      const body=document.createElement('div'); body.className='pbody';
+      card.appendChild(head); card.appendChild(body);
+      head.onclick=()=>{ if(!card._b){ buildBodyBase(body,p); card._b=true; } card.classList.toggle('open'); };
+      elBList.appendChild(card);
+    });
+  }
+  function buildBodyBase(body,p){
+    const o=document.createElement('div'); o.className='field';
+    o.innerHTML=`<div class="field-h"><span class="fl">Objetivo</span></div><div class="desc">${esc(p.objetivo)}</div>`;
+    body.appendChild(o);
+    body.appendChild(field('Instruções (system) — já vem configurado',p.instrucoes));
+    body.appendChild(field('Prompt-base — escolha a {LENTE} e preencha as {variáveis}',p.prompt));
+    const rg=document.createElement('div'); rg.className='refgrid';
+    rg.innerHTML=
+      `<div class="ref"><div class="rl">Consolida (fichas do catálogo)</div><div class="rv">${esc(p.consolida)}</div></div>`+
+      `<div class="ref"><div class="rl">Variáveis de especialização</div><div class="rv">${esc(p.variaveis)}</div></div>`+
+      `<div class="ref"><div class="rl">Casos de uso ideais</div><div class="rv">${esc(p.casos)}</div></div>`+
+      `<div class="ref"><div class="rl">Quando NÃO usar</div><div class="rv">${esc(p.naousar)}</div></div>`;
+    body.appendChild(rg);
+  }
+  renderBase();
+</script>
+</body>
+</html>
