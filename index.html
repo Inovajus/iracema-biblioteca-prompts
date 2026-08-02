@@ -198,7 +198,6 @@
     </div>
     <div class="spacer"></div>
     <div class="tools">
-      <button id="btnEdit" onclick="toggleEdit()">✏️ Editar</button>
       <button onclick="window.print()">🖨️ Imprimir</button>
     </div>
   </div>
@@ -355,12 +354,7 @@ Unidades: <span class="fill">TI, Gestão de Pessoas, Infraestrutura.</span></cod
     document.getElementById('view-'+t.dataset.view).classList.add('active');
     window.scrollTo({top:0,behavior:'smooth'});
   }));
-  // Modo edição
-  function toggleEdit(){
-    const on=document.body.classList.toggle('editando');
-    document.querySelectorAll('[data-edit]').forEach(el=>el.contentEditable=on);
-    document.getElementById('btnEdit').textContent=on?'✅ Concluir':'✏️ Editar';
-  }
+  // Modo de edição removido em 02/08/2026: esta é uma página de participante.
 
   // ===== Biblioteca (dobra 2) =====
   const D = window.IRACEMA_DATA || {catalogo:[],nucleos:[]};
