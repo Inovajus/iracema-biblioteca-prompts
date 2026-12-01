@@ -46,6 +46,6 @@ python3 gerar-dados.py
 ## Identidade visual
 
 Tokens e padrão replicados de
-`/home/victor/02-jfce-inovacao/inovajus-eixo3/decks-web/_shared/` (handouts ADR-0006):
+`/home/victor/projetos/02-inovajus/inovajus-eixo3/decks-web/_shared/` (handouts ADR-0006):
 canvas `#121212` com glows azul/verde, Cormorant Garamond + Plus Jakarta Sans + JetBrains Mono,
 destaque azul `#00A0E3`. Qualquer mudança de identidade deve seguir aquele `_shared`.
